@@ -12,18 +12,12 @@
   'internalChecksFilter': 'strict',
   'minimumReleaseAge': '7 days',
   'branchPrefix': 'renovate/',
-  // Commit identity is intentionally unset: renovate runs with platformCommit
-  // and a GitHub App token, so GitHub sets the commit author and renovate
-  // auto-discovers it from the token. All fleet bots that may touch renovate
-  // branches are whitelisted via gitIgnoredAuthors in the central config. Add
-  // a repo-level gitIgnoredAuthors only if an app NOT listed centrally runs
-  // renovate here — it replaces (not extends) the central list, so repeat
-  // entries you still need. Email format: <id>+<slug>[bot]@users.noreply.github.com
-  // (id via curl -s https://api.github.com/users/odgbot%5Bbot%5D | grep '"id"').
-  // drip-feed PRs (0 = unlimited) so the initial onboarding wave after
-  // enabling renovate on this repo doesn't flood reviewers; renovate
-  // opens more as PRs get merged
-  prConcurrentLimit: 5,
+  prConcurrentLimit: 0,
+  // Placeholder image values (null) in this file are runtime-substituted and
+  // have no upstream to track; deps would attempt Docker Hub lookups and fail.
+  ignorePaths: [
+    'charts/delivery-dashboard/values.yaml',
+  ],
   prHourlyLimit: 0,
   automerge: false,
   automergeType: 'pr',
@@ -71,14 +65,6 @@
     executionMode: 'branch',
   },
   customManagers: [
-    {
-      // Track the Renovate version used in the workflow
-      customType: 'regex',
-      managerFilePatterns: ['.github/workflows/renovate.yml'],
-      matchStrings: ["renovate-version:\\s*'(?<currentValue>[^'@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?'"],
-      depNameTemplate: 'ghcr.io/renovatebot/renovate',
-      datasourceTemplate: 'docker',
-    },
     {
       customType: 'regex',
       managerFilePatterns: ['.ocm/base-component.yaml'],
