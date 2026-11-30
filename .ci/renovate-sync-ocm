@@ -7,7 +7,7 @@ import subprocess
 
 own_dir = os.path.dirname(__file__)
 repo_dir = os.path.abspath(os.path.join(own_dir, os.pardir))
-BASE_COMPONENT_FILE = os.path.join(repo_dir, '.ocm', 'base-component.yaml')
+BASE_COMPONENT_FILE = os.path.join(repo_dir, '.ocm', 'component-constructor.yaml')
 
 
 def image_reference_changed():
@@ -49,7 +49,9 @@ def sync_block(block):
 
         match = re.match(r'^\s*imageReference:\s*(.+)$', line)
         if match:
-            version = derive_version(match.group(1).strip())
+            ref = match.group(1).strip().strip('"')
+            if not ref.startswith('$'):
+                version = derive_version(ref)
 
     if version_idx is not None and version is not None:
         indent = re.match(r'^(\s*)', block[version_idx]).group(1)

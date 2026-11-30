@@ -77,3 +77,4 @@ jobs:
           max-new-prs: '0'
           show-skipped: 'true'
           log-level: info
+          allow-tasks: 'python3 .ci/renovate-sync-ocm'
