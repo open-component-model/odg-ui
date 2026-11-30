@@ -59,11 +59,11 @@
   ],
   postUpgradeTasks: {
     commands: [
-      // sync the `version:` of resources in .ocm/base-component.yaml with the
+      // sync the `version:` of resources in .ocm/component-constructor.yaml with the
       // imageReference updated by the customManager below (e.g. busybox)
       'python3 .ci/renovate-sync-ocm',
     ],
-    fileFilters: ['.ocm/base-component.yaml'],
+    fileFilters: ['.ocm/component-constructor.yaml'],
     executionMode: 'branch',
   },
   customManagers: [
@@ -77,7 +77,7 @@
     },
     {
       customType: 'regex',
-      managerFilePatterns: ['.ocm/base-component.yaml'],
+      managerFilePatterns: ['.ocm/component-constructor.yaml'],
       matchStrings: [
         'imageReference:\\s*(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?'
       ],

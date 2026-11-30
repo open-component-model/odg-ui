@@ -7,13 +7,13 @@ import subprocess
 
 own_dir = os.path.dirname(__file__)
 repo_dir = os.path.abspath(os.path.join(own_dir, os.pardir))
-BASE_COMPONENT_FILE = os.path.join(repo_dir, '.ocm', 'base-component.yaml')
+COMPONENT_CONSTRUCTOR_FILE = os.path.join(repo_dir, '.ocm', 'component-constructor.yaml')
 
 
 def image_reference_changed():
     try:
         result = subprocess.run(
-            ['git', 'diff', '--', BASE_COMPONENT_FILE],
+            ['git', 'diff', '--', COMPONENT_CONSTRUCTOR_FILE],
             capture_output=True, text=True, check=True,
             cwd=repo_dir,
         )
@@ -49,7 +49,9 @@ def sync_block(block):
 
         match = re.match(r'^\s*imageReference:\s*(.+)$', line)
         if match:
-            version = derive_version(match.group(1).strip())
+            ref = match.group(1).strip().strip('"')
+            if not ref.startswith('$'):
+                version = derive_version(ref)
 
     if version_idx is not None and version is not None:
         indent = re.match(r'^(\s*)', block[version_idx]).group(1)
@@ -58,7 +60,7 @@ def sync_block(block):
     return block
 
 
-def update_base_component(filepath):
+def update_component_constructor(filepath):
     with open(filepath) as f:
         lines = f.readlines()
 
@@ -80,7 +82,7 @@ def update_base_component(filepath):
 def main():
     if not image_reference_changed():
         return
-    update_base_component(BASE_COMPONENT_FILE)
+    update_component_constructor(COMPONENT_CONSTRUCTOR_FILE)
 
 
 if __name__ == '__main__':
