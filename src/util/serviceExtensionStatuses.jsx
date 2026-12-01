@@ -33,8 +33,8 @@ import {
   SERVICES_PATH,
   healthStatuses,
 } from '../consts'
-import ExtraWideTooltip from './extraWideTooltip.js'
-import { ServiceStatus } from '../extensions/service.js'
+import ExtraWideTooltip from './extraWideTooltip'
+import { ServiceStatus } from '../extensions/service'
 
 
 const ServiceExtensionStatus = () => {
