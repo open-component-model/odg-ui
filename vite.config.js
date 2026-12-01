@@ -5,14 +5,13 @@ export default defineConfig({
   plugins: [react({ include: /\.(jsx?|tsx?)$/ })],
   base: './',
   server: { port: 3000 },
-  esbuild: {
+  oxc: {
     include: /\.(jsx?|tsx?)$/,
     exclude: [],
-    loader: 'jsx',
   },
   optimizeDeps: {
-    esbuildOptions: {
-      loader: { '.js': 'jsx' },
+    rolldownOptions: {
+      moduleTypes: { '.js': 'jsx' },
     },
   },
 })
