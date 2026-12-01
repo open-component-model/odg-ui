@@ -1,6 +1,14 @@
 {
 	admin off
 	auto_https off
+	persist_config off
+
+	servers {
+		timeouts {
+			read_header 10s
+			idle         60s
+		}
+	}
 }
 
 :8080 {
