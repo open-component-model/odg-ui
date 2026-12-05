@@ -43,6 +43,12 @@
       ],
       automerge: true,
     },
+    {
+      matchPackageNames: [
+        '@uiw/*',
+      ],
+      groupName: 'uiw codemirror',
+    },
     // --- Major-update holds (dependency-dashboard triage, see issue #486) ---
     // These majors must not be merged blindly: this repo has no automated
     // tests, so each needs a tracked migration instead of a renovate PR.
