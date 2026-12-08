@@ -75,11 +75,6 @@ jobs:
               signer:
                 type: SigstoreSigningConfiguration/v1alpha1
           EOF
-      - name: Write version
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          echo "$VERSION" | .ci/write-version
       - name: Create component version
         env:
           VERSION: ${{ inputs.version }}
