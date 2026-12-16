@@ -74,7 +74,6 @@
       matchStrings: ["renovate-version:\\s*'?(?<currentValue>[^'@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?'?"],
       depNameTemplate: 'ghcr.io/renovatebot/renovate',
       datasourceTemplate: 'docker',
-      extractVersionTemplate: '^(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)',
     },
     {
       customType: 'regex',
