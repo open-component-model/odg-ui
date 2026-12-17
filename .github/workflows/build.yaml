@@ -72,7 +72,9 @@ jobs:
       - name: Set lowercase owner
         run: echo "OWNER=${OWNER,,}" >> "$GITHUB_ENV"
       - name: Set build version
-        run: sed -i "s/VITE_BUILD_VERSION=.*/VITE_BUILD_VERSION='${{ inputs.version }}'/" .env.production
+        env:
+          VERSION: ${{ inputs.version }}
+        run: sed -i "s/VITE_BUILD_VERSION=.*/VITE_BUILD_VERSION='${VERSION}'/" .env.production
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -116,11 +118,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Create and push image index
         id: manifest
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
 
           OWNER="${OWNER,,}"
-          IMAGE_REF="$REGISTRY/$OWNER/odg/images/delivery-dashboard:${{ inputs.version }}"
+          IMAGE_REF="$REGISTRY/$OWNER/odg/images/delivery-dashboard:${VERSION}"
 
           docker buildx imagetools create \
             --tag "${IMAGE_REF}" \
