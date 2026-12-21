@@ -50,17 +50,12 @@ const FeatureProvider = () => {
       setIsFeaturesLoading(true)
       let remoteFeatures = []
       try {
-        // `features()` resolves to `null` when the server responds 401 (e.g. the very
-        // first load right after Token login, before the freshly-issued cookie is sent).
-        // Spreading `null` would crash the whole tree with a blank page until the next
-        // hard reload. Treat the missing response as "no remote features" so the rest
-        // of the page can render, then retry on the next profile/token/effect change.
+        // tolerate null/401 response instead of crashing the tree
         const result = await features({profile})
         if (Array.isArray(result)) {
           remoteFeatures = result
         }
       } catch (e) {
-        // non-fatal: local feature flags still apply; remote flags retry on next change.
         console.error('Error while fetching remote features:', e)
       }
       const localFeatures = featureCfgsFromEnv()
