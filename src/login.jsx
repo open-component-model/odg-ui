@@ -363,12 +363,16 @@ const TokenTab = ({
   const login = async (authConfig) => {
     const loc = document.location
     const redirectUri = new URL(loc.origin)
-    redirectUri.searchParams.set('client_id', authConfig.client_id)
+    if (authConfig) {
+      redirectUri.searchParams.set('client_id', authConfig.client_id)
+    }
 
     try {
       const sessionMeta = await auth.auth({
         accessToken: token,
-        apiUrl: authConfig.api_url,
+        // An OIDC bearer token is self-contained; api_url selects the OAuth authentication
+        // flow and must not be sent when no OAuth provider is configured.
+        apiUrl: authConfig?.api_url,
         redirectUri: redirectUri,
       })
       localStorage.setItem(TOKEN_KEY, JSON.stringify(sessionMeta))
@@ -388,7 +392,9 @@ const TokenTab = ({
           whiteSpace: 'pre-wrap',
           textAlign: 'center'
         }}>
-        Enter a valid bearer token for the selected system and press Login.
+        {authConfigs?.length === 0
+          ? 'Enter an OIDC bearer token and press Login.'
+          : 'Enter a valid bearer token for the selected system and press Login.'}
       </Typography>
       <AuthConfigSelector
         selectedAuthConfig={selectedAuthConfig}
@@ -448,6 +454,7 @@ const TokenTab = ({
       <LoginButton
         login={() => login(selectedAuthConfig)}
         isLoginPending={isLoginPending}
+        disabled={!token || !authConfigs || (authConfigs.length > 0 && !selectedAuthConfig)}
       />
     </>
   )
@@ -536,7 +543,7 @@ AuthConfigSelector.propTypes = {
 }
 
 
-const LoginButton = ({login, isLoginPending}) => {
+const LoginButton = ({login, isLoginPending, disabled = false}) => {
   const theme = useTheme()
 
   return <div style={{
@@ -558,7 +565,7 @@ const LoginButton = ({login, isLoginPending}) => {
           background: theme.palette.secondary.main,
         },
       }}
-      disabled={isLoginPending}
+      disabled={disabled || isLoginPending}
       endIcon={isLoginPending && <CircularProgress size={20}/>}
     >
       Login
@@ -569,4 +576,5 @@ LoginButton.displayName = 'LoginButton'
 LoginButton.propTypes = {
   login: PropTypes.func.isRequired,
   isLoginPending: PropTypes.bool.isRequired,
+  disabled: PropTypes.bool,
 }
