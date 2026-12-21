@@ -205,6 +205,10 @@ const _useFetch = ({
         clearIntervalFromRef(retryIntervalRef)
 
       } catch (error) {
+        // never cache a rejected promise/result: if this request happened before login
+        // completed (401), a cached rejection would stick until a full page reload,
+        // even after successful authentication.
+        cacheKey !== null && cache.delete(cacheKey)
         setState({
           isLoading: false,
           error: error.toString(),
