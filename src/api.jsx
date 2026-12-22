@@ -475,7 +475,7 @@ const auth = {
   authConfigs: async () => {
     return await _toJson(fetch(routes.auth.configs()))
   },
-  auth: async ({code, clientId, accessToken, apiUrl, redirectUri}) => {
+  auth: async ({code, clientId, accessToken, apiUrl, redirectUri, codeVerifier}) => {
     // credentials go into the POST body, not the URL (access logs, browser history, …)
     // no `withAuth`: a failed login must not trigger a token refresh + re-send of the
     // (single-use) code or the token
@@ -491,6 +491,7 @@ const auth = {
         access_token: accessToken,
         api_url: apiUrl,
         redirect_uri: redirectUri,
+        code_verifier: codeVerifier,
       }),
     })
 
