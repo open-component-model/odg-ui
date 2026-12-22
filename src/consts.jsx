@@ -130,6 +130,7 @@ Object.freeze(pullRequestsStates)
 export const TOKEN_KEY = 'delivery_dashboard_jwt'
 
 export const OAUTH_STATE_KEY = 'oauth_state'
+export const PKCE_VERIFIER_KEY = 'pkce_verifier'
 export const FEATURES_CFG_KEY = 'features'
 export const PATH_KEY = 'path'
 export const PATH_POS_KEY = 'path_pos'

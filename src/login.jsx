@@ -28,7 +28,7 @@ import { useSnackbar } from 'notistack'
 
 import { auth } from './api'
 import { useFetchProfiles } from './fetch'
-import { DASHBOARD_TITLE, errorSnackbarProps, OAUTH_STATE_KEY, PROFILE_KEY, TOKEN_KEY } from './consts'
+import { DASHBOARD_TITLE, errorSnackbarProps, OAUTH_STATE_KEY, PKCE_VERIFIER_KEY, PROFILE_KEY, TOKEN_KEY } from './consts'
 import { ConfigContext } from './App'
 import ProfileSelector from './util/profileSelector'
 
@@ -274,6 +274,24 @@ const OAuthTab = ({
     const state = crypto.randomUUID()
     sessionStorage.setItem(OAUTH_STATE_KEY, state)
 
+    const pkceParams = {}
+    if (authConfig.pkce_supported) {
+      const verifierBytes = crypto.getRandomValues(new Uint8Array(32))
+      const verifier = btoa(String.fromCharCode(...verifierBytes))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      sessionStorage.setItem(PKCE_VERIFIER_KEY, verifier)
+
+      const challengeBytes = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(verifier),
+      )
+      const challenge = btoa(String.fromCharCode(...new Uint8Array(challengeBytes)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+      pkceParams.code_challenge = challenge
+      pkceParams.code_challenge_method = 'S256'
+    }
+
     const authUrl = new URL(authConfig.oauth_url)
     authUrl.search = new URLSearchParams({
       client_id: authConfig.client_id,
@@ -281,6 +299,7 @@ const OAuthTab = ({
       response_type: 'code',
       redirect_uri: redirectUri.href,
       state: state,
+      ...pkceParams,
     })
 
     // forward to github-oauth (user will come back soon enough)

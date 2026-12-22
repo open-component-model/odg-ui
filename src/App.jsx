@@ -21,6 +21,7 @@ import {
   LOGIN_PATH,
   MONITORING_PATH,
   OAUTH_STATE_KEY,
+  PKCE_VERIFIER_KEY,
   SERVICES_PATH,
   errorSnackbarProps,
   tabConfig,
@@ -391,6 +392,9 @@ const AuthProvider = () => {
       const expectedState = sessionStorage.getItem(OAUTH_STATE_KEY)
       sessionStorage.removeItem(OAUTH_STATE_KEY)
 
+      const codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY)
+      sessionStorage.removeItem(PKCE_VERIFIER_KEY)
+
       if (!expectedState || state !== expectedState) {
         configContext.setIsLoginPending(false)
         enqueueSnackbar(
@@ -408,7 +412,7 @@ const AuthProvider = () => {
       try {
         // the delivery-service returns only non-sensitive session metadata (version + exp) in
         // the body; the signed session JWT is kept in an httponly cookie we cannot read here
-        const sessionMeta = await auth.auth({code, clientId, redirectUri})
+        const sessionMeta = await auth.auth({code, clientId, redirectUri, codeVerifier})
         localStorage.setItem(TOKEN_KEY, JSON.stringify(sessionMeta))
         dispatchEvent(new Event('token'))
       } catch (e) {
