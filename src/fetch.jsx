@@ -205,6 +205,8 @@ const _useFetch = ({
         clearIntervalFromRef(retryIntervalRef)
 
       } catch (error) {
+        // drop cached rejection so a pre-login 401 does not stick after login
+        cacheKey !== null && cache.delete(cacheKey)
         setState({
           isLoading: false,
           error: error.toString(),

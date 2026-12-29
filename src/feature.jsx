@@ -48,7 +48,16 @@ const FeatureProvider = () => {
   React.useEffect(() => {
     const loadFeatures = async () => {
       setIsFeaturesLoading(true)
-      const remoteFeatures = await features({profile})
+      let remoteFeatures = []
+      try {
+        // tolerate null/401 response instead of crashing the tree
+        const result = await features({profile})
+        if (Array.isArray(result)) {
+          remoteFeatures = result
+        }
+      } catch (e) {
+        console.error('Error while fetching remote features:', e)
+      }
       const localFeatures = featureCfgsFromEnv()
       setAllFeatures([...remoteFeatures, ...localFeatures])
       setIsFeaturesLoading(false)
