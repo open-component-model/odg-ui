@@ -11,7 +11,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PropTypes from 'prop-types'
 
 import { fetchJoke } from './api'
-import ServiceExtensionStatus from './util/serviceExtensionStatuses'
+import ServicesLink from './util/servicesLink'
 import { SettingsMenu } from './util/settingsMenu'
 import { FeatureRegistrationContext } from './App'
 import { features } from './consts'
@@ -228,7 +228,7 @@ export const PersistentDrawerLeft = ({
           >
             <ConnectivityIndicator/>
             <FeatureDependent requiredFeatures={[features.CLUSTER_ACCESS]}>
-              <ServiceExtensionStatus />
+              <ServicesLink />
             </FeatureDependent>
             <SettingsMenu />
           </div>
